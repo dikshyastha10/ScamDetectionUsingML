@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142d3a">
+  <title>{% block title %}Banking Scam Alert{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='bootstrap.min.css') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v=2">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark topbar">
+  <div class="container">
+    <a class="navbar-brand brand" href="{{ url_for('index') }}"><span class="brand-mark" aria-hidden="true">◈</span><span>Banking Scam Alert<small class="d-block fw-normal" style="font-size:.63rem;color:#b9cce2;letter-spacing:.04em">MESSAGE SECURITY · NEPAL</small></span></a>
+    <div class="navbar-links ms-auto d-flex flex-wrap align-items-center">
+      <a class="nav-link {{ 'active' if request.endpoint in ['index','analyze','scan'] else '' }}" href="{{ url_for('index') }}">Scanner</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' else '' }}" href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'history' else '' }}" href="{{ url_for('history') }}">History</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'performance' else '' }}" href="{{ url_for('performance') }}">Model</a>
+      <a class="nav-link {{ 'active' if request.endpoint == 'intelligence' else '' }}" href="{{ url_for('intelligence') }}">Scam guide</a>
+    </div>
+  </div>
+</nav>
+<main class="container page-wrap">{% block content %}{% endblock %}</main>
+<footer class="container footer"><span>Academic prototype</span><span class="footer-separator">·</span><span>Local machine-learning analysis</span><span class="footer-separator">·</span><span>Verify financial requests through official channels</span></footer>
+{% block scripts %}{% endblock %}
+</body></html>

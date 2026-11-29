@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Banking Scam Alert{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3"><div><div class="eyebrow">System overview</div><h1 class="h3 section-title mb-0">Detection dashboard</h1><div class="small muted mt-1">Statistics from scans saved on this device.</div></div><a class="btn btn-primary" href="{{ url_for('index') }}">＋ New scan</a></div>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card metric-card"><div class="d-flex justify-content-between"><div class="metric-label">TOTAL SCANS</div><span class="metric-icon">▤</span></div><div class="metric-value">{{ st.total }}</div><div class="small muted">All saved analyses</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card metric-card"><div class="d-flex justify-content-between"><div class="metric-label">HIGH-RISK</div><span class="metric-icon" style="background:#fdebec;color:#bd3941">!</span></div><div class="metric-value">{{ st.counts['High-Risk'] }}</div><div class="small muted">{{ st.high_share }}% of scans</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card metric-card"><div class="d-flex justify-content-between"><div class="metric-label">NEEDS REVIEW</div><span class="metric-icon" style="background:#f0eafd;color:#7555bb">?</span></div><div class="metric-value">{{ st.counts['Needs Review'] }}</div><div class="small muted">Limited language coverage</div></div></div>
+  <div class="col-6 col-lg-3"><div class="card metric-card"><div class="d-flex justify-content-between"><div class="metric-label">AVERAGE SCORE</div><span class="metric-icon">◉</span></div><div class="metric-value">{{ st.average_risk }}</div><div class="small muted">Out of 100</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="card p-3 p-md-4 h-100"><h2 class="h5 section-title">Verdict distribution</h2><p class="small muted">Counts across all saved scans.</p><div style="height:270px"><canvas id="verdictChart"></canvas></div></div></div>
+  <div class="col-lg-7"><div class="card p-3 p-md-4 h-100"><h2 class="h5 section-title">Daily scan activity</h2><p class="small muted">Last seven dates with saved scans.</p><div style="height:270px"><canvas id="dailyChart"></canvas></div></div></div>
+</div>
+<div class="card p-3 p-md-4 mt-3"><div class="d-flex justify-content-between align-items-center mb-2"><h2 class="h5 section-title mb-0">Recent scans</h2><a class="resource-link small" href="{{ url_for('history') }}">View all history →</a></div><div class="table-responsive"><table class="table table-sm align-middle mb-0"><thead><tr><th>Message</th><th>Language</th><th>Category</th><th>Score</th><th>Verdict</th></tr></thead><tbody>
+{% for s in st.recent %}{% set tag_class = 'status-safe' if s.label == 'Safe' else ('status-suspicious' if s.label == 'Suspicious' else ('status-high' if s.label == 'High-Risk' else 'status-review')) %}<tr class="click-row" onclick="location.href='{{ url_for('scan', scan_id=s.id) }}'"><td>{{ s.input_text[:65] }}{% if s.input_text|length>65 %}…{% endif %}</td><td class="small">{{ s.language }}</td><td class="small">{{ s.category }}</td><td class="fw-bold">{{ s.risk_score }}</td><td><span class="tag {{ tag_class }}">{{ s.label }}</span></td></tr>{% else %}<tr><td colspan="5" class="text-center muted py-4">Run your first scan to populate this dashboard.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='chart.umd.js') }}"></script>
+<script>
+const counts={{ st.counts|tojson }};const daily={{ st.daily|tojson }};
+new Chart(document.getElementById('verdictChart'),{type:'doughnut',data:{labels:['Safe','Suspicious','High-Risk','Needs Review'],datasets:[{data:[counts.Safe,counts.Suspicious,counts['High-Risk'],counts['Needs Review']],backgroundColor:['#16845b','#c58a22','#c33b43','#7555bb'],borderWidth:0}]},options:{maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+new Chart(document.getElementById('dailyChart'),{type:'bar',data:{labels:daily.map(x=>x.day),datasets:[{label:'Scans',data:daily.map(x=>x.total),backgroundColor:'#477fd6',borderRadius:7,maxBarThickness:38}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#edf1f5'}},x:{grid:{display:false}}}}});
+</script>
+{% endblock %}

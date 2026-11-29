@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Analysis Result · Banking Scam Alert{% endblock %}
+{% block content %}
+{% set verdict_class = 'banner-safe' if s.label == 'Safe' else ('banner-suspicious' if s.label == 'Suspicious' else ('banner-high' if s.label == 'High-Risk' else 'banner-review')) %}
+{% set tag_class = 'status-safe' if s.label == 'Safe' else ('status-suspicious' if s.label == 'Suspicious' else ('status-high' if s.label == 'High-Risk' else 'status-review')) %}
+<div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3"><div><div class="eyebrow">Analysis complete</div><h1 class="h3 section-title mb-0">Message assessment</h1></div><a href="{{ url_for('index') }}" class="btn btn-outline-secondary">← Scan another</a></div>
+<section class="banner {{ verdict_class }} mb-4">
+  <div class="row align-items-center g-3"><div class="col-md-8"><div class="small text-uppercase fw-bold opacity-75 mb-1">Overall verdict</div><h2 class="display-6 fw-bold mb-2">{{ s.label }}</h2>
+    {% if s.label == 'High-Risk' %}<div>Do not click links, send money or share an OTP, PIN or password.</div>
+    {% elif s.label == 'Suspicious' %}<div>Pause and verify the request through an official channel before taking action.</div>
+    {% elif s.label == 'Needs Review' %}<div>The message needs manual verification because the current ML model has limited support for this script.</div>
+    {% else %}<div>No major warning signs were found by the available checks. This does not guarantee that the message is genuine.</div>{% endif %}
+  </div><div class="col-md-4 text-md-end"><div class="score">{{ s.risk_score }}</div><div class="small opacity-75">risk score / 100</div></div></div>
+</section>
+{% if s.coverage_note %}<div class="alert alert-warning border-0">{{ s.coverage_note }}</div>{% endif %}
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card metric-card"><div class="metric-label">DETECTED LANGUAGE</div><div class="h5 fw-bold mt-2 mb-1">{{ s.language or 'Unknown' }}</div><div class="small muted">Heuristic identification</div></div></div>
+  <div class="col-md-4"><div class="card metric-card"><div class="metric-label">MESSAGE CATEGORY</div><div class="h5 fw-bold mt-2 mb-1">{{ s.category or 'General message check' }}</div><div class="small muted">Based on triggered signals</div></div></div>
+  <div class="col-md-4"><div class="card metric-card"><div class="metric-label">MODEL SCAM PROBABILITY</div><div class="h5 fw-bold mt-2 mb-1">{% if s.ml_prob is not none %}{{ '%.1f'|format(s.ml_prob*100) }}%{% else %}Not available{% endif %}</div><div class="small muted">Classifier estimate, not calibrated risk</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card p-3 p-md-4 mb-3"><h3 class="h5 section-title">Why this result?</h3>
+      {% if reasons %}<ul class="mb-0 ps-3">{% for reason in reasons %}<li class="mb-2">{{ reason }}</li>{% endfor %}</ul>{% else %}<p class="muted mb-0">No individual warning signals were returned.</p>{% endif %}
+    </div>
+    <div class="card p-3 p-md-4"><h3 class="h5 section-title mb-3">Scanned content</h3><div class="small muted mb-2">{{ s.input_type|upper }}{% if s.sender %} · Sender: {{ s.sender }}{% endif %} · Scan #{{ s.id }}</div><div class="p-3 rounded-3" style="background:#f5f7fa;white-space:pre-wrap;word-break:break-word">{{ s.input_text }}</div><div class="small muted mt-2">Treat message text and contact details as private. History is stored in the local SQLite database.</div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3 p-md-4 mb-3"><h3 class="h5 section-title">Signal breakdown</h3><p class="small muted">Individual signal scores before the final weighting.</p>
+      {% for key, value in components.items() %}<div class="signal-row"><div class="signal-name">{{ key.replace('_',' ') }}</div><div class="d-flex align-items-center gap-2" style="min-width:48%"><div class="progress flex-grow-1"><div class="progress-bar" role="progressbar" style="width:{{ (value*100)|round(0) }}%;background:#477fd6" aria-valuenow="{{ (value*100)|round(0) }}" aria-valuemin="0" aria-valuemax="100"></div></div><span class="signal-value">{{ (value*100)|round(0)|int }}%</span></div></div>{% else %}<div class="muted small">No component scores available.</div>{% endfor %}
+    </div>
+    <div class="card p-3 p-md-4"><h3 class="h5 section-title">What should you do?</h3>
+      {% if s.label == 'High-Risk' %}<ol class="small mb-0 ps-3"><li class="mb-2">Do not open the link or reply.</li><li class="mb-2">Never share OTP, PIN, CVV or passwords.</li><li class="mb-2">Contact the bank using its official app, website or card number.</li><li>Report confirmed fraud through an official cybercrime channel.</li></ol>
+      {% elif s.label in ['Suspicious','Needs Review'] %}<ol class="small mb-0 ps-3"><li class="mb-2">Do not act under pressure.</li><li class="mb-2">Check the sender using a trusted contact channel.</li><li>Open the official app or type the known website address yourself.</li></ol>
+      {% else %}<p class="small mb-0">Continue to use normal caution. A low score is not proof of authenticity; verify unexpected financial requests independently.</p>{% endif %}
+      <a class="btn btn-outline-secondary btn-sm mt-3" href="{{ url_for('intelligence') }}">Open Nepal scam safety guide</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

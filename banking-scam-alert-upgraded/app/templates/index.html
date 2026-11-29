@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}SMS Scanner · Banking Scam Alert{% endblock %}
+{% block content %}
+<section class="hero mb-4">
+  <div class="hero-topline">
+    <div class="eyebrow">Private message screening</div>
+    <span class="hero-status"><span class="status-dot"></span> Runs locally</span>
+  </div>
+  <h1 class="mt-3 mb-2">Pause before you trust the message.</h1>
+  <p>Review SMS, email text and URLs with a locally trained text classifier and focused checks for banking language, senders and suspicious links.</p>
+  <div class="hero-meta" aria-label="Scanner capabilities"><span>Text classification</span><span>Link inspection</span><span>Nepal-focused examples</span></div>
+</section>
+{% if error %}<div class="alert alert-warning border-0 shadow-sm">{{ error }}</div>{% endif %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-8">
+    <div class="card p-3 p-md-4">
+      <div class="d-flex justify-content-between align-items-center mb-3"><div><div class="eyebrow">New analysis</div><h2 class="h4 section-title mb-0">Check a message</h2></div><span class="step-label"><span class="step-number">01</span> Message details</span></div>
+      <form method="post" action="{{ url_for('analyze') }}" id="scanForm">
+        <div class="row g-3">
+          <div class="col-md-4"><label class="form-label fw-bold small" for="inputType">Content type</label><select name="input_type" id="inputType" class="form-select"><option value="sms">SMS message</option><option value="email">Email text</option><option value="url">URL only</option></select></div>
+          <div class="col-md-8"><label class="form-label fw-bold small" for="sender">Sender (optional)</label><input name="sender" id="sender" class="form-control" maxlength="255" placeholder="Sender ID, phone number or email"></div>
+          <div class="col-12"><div class="d-flex justify-content-between"><label class="form-label fw-bold small" for="message">Message content</label><span class="small muted" id="charCount">0 / 10,000</span></div><textarea name="text" id="message" class="form-control" rows="7" required maxlength="10000" placeholder="Paste the message here. Do not include real OTPs, passwords or account numbers."></textarea></div>
+          <div class="col-12 d-flex flex-wrap justify-content-between align-items-center gap-2"><span class="small muted">For privacy, use redacted examples during your demonstration.</span><button class="btn btn-primary px-4" type="submit">Analyze message <span aria-hidden="true">→</span></button></div>
+        </div>
+      </form>
+    </div>
+    <div class="mt-3"><div class="small muted fw-bold mb-2">TRY A SAMPLE MESSAGE</div><div class="d-flex flex-wrap gap-2" id="examples"></div></div>
+  </div>
+  <aside class="col-lg-4">
+    <div class="card p-3 p-md-4 mb-3"><div class="eyebrow">How it works</div><h3 class="h5 section-title mt-1">A few checks, one assessment</h3>
+      <div class="signal-row"><span>Text classification</span><span class="tag">ML</span></div>
+      <div class="signal-row"><span>OTP, KYC and urgency cues</span><span class="tag">Rules</span></div>
+      <div class="signal-row"><span>Suspicious URL patterns</span><span class="tag">URL</span></div>
+      <div class="signal-row"><span>Known sender mismatch</span><span class="tag">Sender</span></div>
+      <p class="small muted mt-3 mb-0">A result is a warning aid, not proof of fraud. Always verify through the official bank or wallet channel.</p>
+    </div>
+    <div class="card p-3 p-md-4 language-note"><div class="d-flex align-items-center gap-2 mb-2"><span class="metric-icon">ने</span><div class="fw-bold">Language coverage</div></div><p class="small muted mb-0">The bundled text model was trained on English and Romanized Nepali-style examples. Devanagari messages receive limited rule/link checks and are flagged for manual review rather than being marked safe.</p></div>
+  </aside>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const demoExamples = [
+  {name:'Genuine OTP',type:'sms',text:'Your OTP is 482913. Do not share it with anyone. - ABC Bank',sender:'ABCBANK'},
+  {name:'KYC link scam',type:'sms',text:'Dear customer, your ABC Bank account will be blocked today. Verify your KYC now: http://bit.ly/3xK9aQ',sender:''},
+  {name:'OTP request',type:'sms',text:'Reply with your OTP to confirm your refund of Rs. 5,000.',sender:''},
+  {name:'Romanized Nepali',type:'sms',text:'Tapaiko khata block hunechha. Aajai KYC update garnuhos: http://abcbank-verify.xyz/login',sender:''},
+  {name:'Devanagari review',type:'sms',text:'तपाईंको खाता आजै बन्द हुनेछ। केवाईसी अपडेट गर्नुहोस्।',sender:''},
+  {name:'Fake URL',type:'url',text:'http://203.0.113.5/abcbank/login',sender:''},
+  {name:'Normal conversation',type:'sms',text:'Namaste, bholi 5 baje class chha. File liyera aaunu hola.',sender:''}
+];
+const examplesBox=document.getElementById('examples');
+const message=document.getElementById('message');
+const inputType=document.getElementById('inputType');
+const sender=document.getElementById('sender');
+const charCount=document.getElementById('charCount');
+demoExamples.forEach(example=>{const button=document.createElement('button');button.type='button';button.className='btn btn-outline-secondary btn-sm';button.textContent=example.name;button.addEventListener('click',()=>{inputType.value=example.type;message.value=example.text;sender.value=example.sender;charCount.textContent=message.value.length.toLocaleString()+' / 10,000';});examplesBox.appendChild(button);});
+message.addEventListener('input',()=>{charCount.textContent=message.value.length.toLocaleString()+' / 10,000';});
+</script>
+{% endblock %}

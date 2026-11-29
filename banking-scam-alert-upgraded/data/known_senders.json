@@ -1,0 +1,10 @@
+{
+  "note": "FICTIONAL banks for the prototype. Replace with your real bank's public sender IDs and domains.",
+  "banks": [
+    {"name": "ABC Bank", "aliases": ["abc bank", "abcbank"], "brand": "abcbank", "sender_ids": ["ABCBANK", "ABC-BANK", "ABC_BANK"], "domains": ["abcbank.com.np"]},
+    {"name": "Everest Demo Bank", "aliases": ["everest demo bank", "everestdemobank"], "brand": "everestdemobank", "sender_ids": ["EVERESTDEMO", "EVEREST-DB"], "domains": ["everestdemobank.com.np"]},
+    {"name": "Himal Test Bank", "aliases": ["himal test bank", "himaltestbank"], "brand": "himaltestbank", "sender_ids": ["HIMALTEST", "HIMAL-TB"], "domains": ["himaltestbank.com.np"]},
+    {"name": "Sagarmatha Demo Finance", "aliases": ["sagarmatha demo finance", "sagarmathademofinance"], "brand": "sagarmathademofinance", "sender_ids": ["SAGARMATHA", "SDF-ALERT"], "domains": ["sagarmathademofinance.com.np"]},
+    {"name": "Lumbini Sample Bank", "aliases": ["lumbini sample bank", "lumbinisamplebank"], "brand": "lumbinisamplebank", "sender_ids": ["LUMBINI", "LSB-ALERT"], "domains": ["lumbinisamplebank.com.np"]}
+  ]
+}

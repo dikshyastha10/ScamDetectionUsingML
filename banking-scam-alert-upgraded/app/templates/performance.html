@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Model Performance · Banking Scam Alert{% endblock %}
+{% block content %}
+<div class="mb-3"><div class="eyebrow">Machine learning evaluation</div><h1 class="h3 section-title mb-1">Model performance</h1><p class="muted mb-0">Evaluation values loaded from <code>reports/metrics.json</code>.</p></div>
+{% if metrics %}
+  {% set test = metrics.test %}{% set nep = metrics.nepal_test %}
+  <div class="alert alert-warning border-0"><strong>Important limitation:</strong> the public test set uses the English SMS Spam Collection. The Nepal-style held-out set is synthetic and generated from separate templates, not independently collected real Nepalese SMS. These scores do not establish real-world Nepal performance.</div>
+  <div class="row g-3 mb-3">
+    {% for label, value in [('Accuracy',test.accuracy),('Precision',test.precision),('Recall',test.recall),('F1-score',test.f1)] %}<div class="col-6 col-lg-3"><div class="card metric-card"><div class="metric-label">{{ label|upper }} · PUBLIC TEST</div><div class="metric-value">{{ '%.1f'|format(value*100) }}%</div></div></div>{% endfor %}
+  </div>
+  <div class="row g-3">
+    <div class="col-lg-7"><div class="card p-3 p-md-4 h-100"><h2 class="h5 section-title">Algorithm comparison</h2><p class="small muted">Validation F1 and five-fold cross-validation F1.</p><div style="height:300px"><canvas id="modelChart"></canvas></div><div class="table-responsive mt-3"><table class="table table-sm"><thead><tr><th>Model</th><th>CV F1</th><th>Validation F1</th><th>Val. precision</th><th>Val. recall</th></tr></thead><tbody>{% for name, result in metrics.comparison.items() %}<tr><td class="fw-bold">{{ name }}{% if name == metrics.best_model %} <span class="tag status-safe">Selected</span>{% endif %}</td><td>{{ '%.3f'|format(result.cv_f1) }}</td><td>{{ '%.3f'|format(result.val.f1) }}</td><td>{{ '%.3f'|format(result.val.precision) }}</td><td>{{ '%.3f'|format(result.val.recall) }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+    <div class="col-lg-5"><div class="card p-3 p-md-4 h-100"><h2 class="h5 section-title">Final test results</h2><div class="d-flex justify-content-between py-2 border-bottom"><span class="muted">Selected model</span><strong>{{ metrics.best_model }}</strong></div><div class="d-flex justify-content-between py-2 border-bottom"><span class="muted">Public test samples</span><strong>{{ metrics.sizes.test }}</strong></div><div class="d-flex justify-content-between py-2 border-bottom"><span class="muted">Nepal-style synthetic samples</span><strong>{{ metrics.sizes.nepal_test }}</strong></div><div class="d-flex justify-content-between py-2 border-bottom"><span class="muted">Public ROC-AUC</span><strong>{{ '%.3f'|format(test.roc_auc) }}</strong></div><div class="d-flex justify-content-between py-2"><span class="muted">Synthetic Nepal ROC-AUC</span><strong>{{ '%.3f'|format(nep.roc_auc) }}</strong></div><p class="small muted mt-3 mb-0">Avoid presenting the synthetic Nepal score as evidence of actual deployment accuracy. Add consented, anonymized real-world samples to establish local performance.</p></div></div>
+  </div>
+  <div class="row g-3 mt-1">
+    <div class="col-md-6"><div class="card p-3"><h3 class="h6 fw-bold">Public test confusion matrix</h3><table class="table table-bordered text-center mb-0"><thead><tr><th>Actual ↓ / Predicted →</th><th>Legitimate</th><th>Scam</th></tr></thead><tbody><tr><th>Legitimate</th><td>{{ test.confusion[0][0] }}</td><td>{{ test.confusion[0][1] }}</td></tr><tr><th>Scam</th><td>{{ test.confusion[1][0] }}</td><td>{{ test.confusion[1][1] }}</td></tr></tbody></table></div></div>
+    <div class="col-md-6"><div class="card p-3"><h3 class="h6 fw-bold">Nepal-style held-out confusion matrix</h3><table class="table table-bordered text-center mb-0"><thead><tr><th>Actual ↓ / Predicted →</th><th>Legitimate</th><th>Scam</th></tr></thead><tbody><tr><th>Legitimate</th><td>{{ nep.confusion[0][0] }}</td><td>{{ nep.confusion[0][1] }}</td></tr><tr><th>Scam</th><td>{{ nep.confusion[1][0] }}</td><td>{{ nep.confusion[1][1] }}</td></tr></tbody></table></div></div>
+  </div>
+{% else %}<div class="alert alert-info">No evaluation report was found. Run <code>python -m src.train</code> from the project root to generate it.</div>{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if metrics %}<script src="{{ url_for('static', filename='chart.umd.js') }}"></script><script>
+const comparison={{ metrics.comparison|tojson }};const names=Object.keys(comparison);
+new Chart(document.getElementById('modelChart'),{type:'bar',data:{labels:names,datasets:[{label:'5-fold CV F1',data:names.map(n=>comparison[n].cv_f1),backgroundColor:'#8fa8cf',borderRadius:6},{label:'Validation F1',data:names.map(n=>comparison[n].val.f1),backgroundColor:'#2d6cdf',borderRadius:6}]},options:{maintainAspectRatio:false,scales:{y:{min:0.8,max:1,grid:{color:'#edf1f5'}},x:{grid:{display:false}}}}});
+</script>{% endif %}
+{% endblock %}
